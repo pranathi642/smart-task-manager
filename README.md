@@ -17,10 +17,14 @@ A full-stack task management application built with the MERN stack.
 
 ### Backend
 cd backend
+
 npm install
+
 node index.js
 
 ### Frontend
 cd frontend
+
 npm install
+
 npm run dev
