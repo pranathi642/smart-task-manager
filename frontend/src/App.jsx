@@ -1,23 +1,29 @@
 import { useEffect } from "react";
 import "./App.css";
 import { useState } from "react";
-function App(){
-  const [todos,setTodos]=useState([]);
-  const [newTask,setNewTask]=useState("");
-  useEffect(()=>{
-    async function fetchTasks(){
-      try
-        {
-          let tasks=await fetch('http://localhost:5000/tasks');
-          tasks=await tasks.json();
-          setTodos(tasks);
-        }
-        catch(err){
-          console.log(err);
-        };
+import LoginForm from "./LoginForm";
+import SignUp from "./SignUp";
+function App() {
+  const [showSignup, setShowSignup] = useState(true);
+  const [token, setToken] = useState(localStorage.getItem('token'));
+  const [todos, setTodos] = useState([]);
+  const [newTask, setNewTask] = useState("");
+
+  useEffect(() => {
+    async function fetchTasks() {
+      try {
+        let tasks = await fetch('http://localhost:5000/tasks', {
+          headers: { "authorization": `Bearer ${token}` }
+        });
+        tasks = await tasks.json();
+        setTodos(tasks);
+      } catch (err) {
+        console.log(err);
+      }
     }
-    fetchTasks();
-  },[]);
+    if (token) fetchTasks();
+  }, [token]);
+
   function handleChange(e){
     setNewTask(e.target.value);
   }
@@ -25,7 +31,7 @@ function App(){
     async function add(){
       try{let task=await fetch('http://localhost:5000/tasks', {
                         method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
+                        headers: { 'Content-Type': 'application/json' ,'authorization':`Bearer ${token}`},
                         body: JSON.stringify({ title: newTask })
                   });
       task=await task.json();
@@ -41,7 +47,7 @@ function App(){
     async function deleteFromDB(){
       try{let tasks=await fetch(`http://localhost:5000/tasks/${id}`, {
                         method: 'DELETE',
-                        headers: { 'Content-Type': 'application/json' }                     
+                        headers: { 'Content-Type': 'application/json','authorization':`Bearer ${token}` }                     
                   });
       tasks=await tasks.json();
       setTodos(todos.filter(t => t._id !== id))}
@@ -57,7 +63,7 @@ function App(){
     let task=await fetch(`http://localhost:5000/tasks/${id}`,{
       method:'PUT',
       headers:{
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json','authorization':`Bearer ${token}`
       },
       body: JSON.stringify({completed:newvalue})
     });
@@ -74,6 +80,18 @@ function App(){
       console.log(e);
     }
   }
+  if (!token) {
+  return (
+    <div>
+      {showSignup
+        ? <SignUp onSuccess={() => setShowSignup(false)} />
+        : <LoginForm setToken={setToken} />}
+      <button onClick={() => setShowSignup(!showSignup)}>
+        {showSignup ? "Already have an account? Log in" : "New here? Sign up"}
+      </button>
+    </div>
+  );
+}
   return(
     <div>
       <h2>Smart Task Manager</h2>
