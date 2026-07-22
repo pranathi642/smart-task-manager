@@ -27,6 +27,10 @@ function App() {
   function handleChange(e){
     setNewTask(e.target.value);
   }
+  function logout(){
+    setToken(null);
+    localStorage.removeItem('token');
+  }
   function addTask(){
     async function add(){
       try{let task=await fetch('http://localhost:5000/tasks', {
@@ -82,36 +86,40 @@ function App() {
   }
   if (!token) {
   return (
-    <div>
-      {showSignup
-        ? <SignUp onSuccess={() => setShowSignup(false)} />
-        : <LoginForm setToken={setToken} />}
-      <button onClick={() => setShowSignup(!showSignup)}>
-        {showSignup ? "Already have an account? Log in" : "New here? Sign up"}
-      </button>
+    <div className="auth-page">
+      <div className="auth-card">
+        {showSignup
+          ? <SignUp onSuccess={() => setShowSignup(false)} />
+          : <LoginForm setToken={setToken} />}
+        <button className="auth-switch" onClick={() => setShowSignup(!showSignup)}>
+          {showSignup ? "Already have an account? Log in" : "New here? Sign up"}
+        </button>
+      </div>
     </div>
   );
 }
-  return(
-    <div>
-      <h2>Smart Task Manager</h2>
-      <input type="text" onChange={handleChange} value={newTask}/>
-      <button onClick={addTask} id="add">Add Task</button>
-      <ul>
-        {
-          todos.map((obj)=>{
-            return (
-            <div key={obj._id} className="task">
-              <button onClick={()=>toggleComplete(obj._id)}>Mark completed</button>
-              <p style={{textDecoration:obj.completed?"line-through":"none"}}>{obj.title}</p>
-              <button onClick={()=>deleteTask(obj._id)}>Delete Task</button>
-            </div>);
-          })
-        }
-      </ul>
 
+return (
+  <div className="page">
+    <h2>Smart Task Manager</h2>
+    <div className="add-row">
+      <input type="text" onChange={handleChange} value={newTask} placeholder="What needs doing?" />
+      <button onClick={addTask} id="add">Add</button>
     </div>
+    <ul>
+      {todos.map((obj) => (
+        <div key={obj._id} className="task">
+          <button onClick={() => toggleComplete(obj._id)}>
+            {obj.completed ? "[x]" : "[ ]"}
+          </button>
+          <p style={{ textDecoration: obj.completed ? "line-through" : "none" }}>{obj.title}</p>
+          <button onClick={() => deleteTask(obj._id)}>Delete</button>
+        </div>
+      ))}
+    </ul>
+    <button className="logout-btn" onClick={logout}>Log out</button>
+  </div>
   );
-
+ 
 }
 export default App;

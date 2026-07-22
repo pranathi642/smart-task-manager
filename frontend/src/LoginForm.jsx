@@ -1,5 +1,6 @@
 import { useState } from "react";
 function LoginForm({setToken}){
+    const [error,setError]=useState("");
     const [e,setE]=useState("");
     const [p,setP]=useState("");
     function handleMailChange(e){
@@ -15,15 +16,22 @@ function LoginForm({setToken}){
             body: JSON.stringify({email:e,password:p})
         });
         res=await res.json();
+        if(!res.token){
+            setError(res.message);
+            return;
+        }
         localStorage.setItem("token",res.token);
         setToken(res.token);
     }
-    return(
-        <div>
-            <input type="email" name="email" id="email" onChange={handleMailChange} />
-            <input type="password" name="password" id="pass" onChange={handlePassChange}/>
-            <button onClick={submit}>Submit</button>
-        </div>
-    );
+    return (
+  <div>
+    <h2>Welcome back</h2>
+    <p className="auth-subtitle">Log in to see your tasks</p>
+    <input type="email" onChange={handleMailChange} placeholder="Email" />
+    <input type="password" onChange={handlePassChange} placeholder="Password" />
+    {error && <p className="auth-error">{error}</p>}
+    <button onClick={submit}>Log in</button>
+  </div>
+);
 }
 export default LoginForm;
