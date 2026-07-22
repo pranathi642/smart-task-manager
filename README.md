@@ -66,9 +66,3 @@ cd frontend
 npm install
 npm run dev
 ```
-
-## Project Status
-
-Core build and authentication are complete and tested end-to-end (signup, login, logout, protected routes, per-user task ownership). Next up: a standalone project, **Study Buddy** — a MERN-stack matchmaking app for learners to find study partners on shared technologies.
-
-npm run dev
