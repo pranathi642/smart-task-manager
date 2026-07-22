@@ -1,5 +1,6 @@
 import { useState } from "react";
 function SignUp({onSuccess}){
+    const [error,setError]=useState("");
     const [u,setU]=useState("");
     const [e,setE]=useState("");
     const [p,setP]=useState("");
@@ -19,13 +20,21 @@ function SignUp({onSuccess}){
             body: JSON.stringify({username:u,email:e,password:p})
         });
         res=await res.json();
-        onSuccess();
+        if(!res.message){
+            onSuccess();
+        }else{
+            setError("Email already in use. Please use another email");
+            return;
+        }
     }
     return (
         <div>
-            <input type="text" name="username" id="username" value={u} onChange={changeUsername} />
-            <input type="email" name="email" id="email" value={e} onChange={changeEmail}/>
-            <input type="password" name="password" id="password" value={p} onChange={changePass} />
+            <h2>Create your account</h2>
+            <p className="auth-subtitle">Enter the following details</p>
+            <label htmlFor="username">Username :</label><input type="text" name="username" id="username" value={u} onChange={changeUsername} />
+            <label htmlFor="email">enter your email :</label><input type="email" name="email" id="email" value={e} onChange={changeEmail}/>
+            <label htmlFor="password">Password :</label><input type="password" name="password" id="password" value={p} onChange={changePass} />
+            {error && <p className="auth-error">{error}</p>}
             <button onClick={signin}>Sign in</button>
         </div>
     );
